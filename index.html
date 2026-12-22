@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Práctica 14. Tu laboratorio de IA local - Grupo 1</title>
+</head>
+<body>
+
+  <h1>Práctica 14. Tu laboratorio de IA local</h1>
+  <p><b>Módulo:</b> 14. IA en tu ordenador: LM Studio y Ollama</p>
+  <p><b>Grupo:</b> Grupo 1</p>
+  <p><b>Equipo del aula:</b> Mac mini M4 con 16 GB</p>
+  <p><b>Modelo probado:</b> google/gemma-4-e2b</p>
+
+  <hr>
+
+  <h2>1. Hardware</h2>
+  <p>Especificaciones del equipo del aula detectadas en LM Studio (Settings &rarr; Hardware):</p>
+  <ul>
+    <li><b>Chip y arquitectura:</b> Apple M4 (ARM64, AdvSIMD).</li>
+    <li><b>Memoria unificada (RAM):</b> 16,00 GB.</li>
+    <li><b>GPU y VRAM disponible:</b> GPU integrada Apple M4 con aceleración Metal (deviceId: 0 activada) y hasta 11,84 GB de VRAM asignables.</li>
+    <li><b>Monitor de recursos:</b> 3,34 GB de RAM + VRAM en uso y 0,10 % de CPU, con Model loading guardrails en modo Balanced.</li>
+  </ul>
+  <p><img src="img/hardware-m4.png" alt="Captura de Hardware en LM Studio" width="700"></p>
+
+  <hr>
+
+  <h2>3. Benchmark</h2>
+  <p>Pruebas realizadas sobre las cinco preguntas del material con el modelo google/gemma-4-e2b y el botón Think desactivado:</p>
+
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+      <tr>
+        <th>Pregunta</th>
+        <th>1.er token</th>
+        <th>Velocidad (tok/s)</th>
+        <th>Tokens generados</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1. Fotosíntesis</td>
+        <td>0,05 s</td>
+        <td>52,28</td>
+        <td>64</td>
+      </tr>
+      <tr>
+        <td>2. Cinco consejos</td>
+        <td>0,06 s</td>
+        <td>52,93</td>
+        <td>212</td>
+      </tr>
+      <tr>
+        <td>3. Traducción</td>
+        <td>0,15 s</td>
+        <td>51,73</td>
+        <td>23</td>
+      </tr>
+      <tr>
+        <td>4. Tren</td>
+        <td>0,09 s</td>
+        <td>52,95</td>
+        <td>279</td>
+      </tr>
+      <tr>
+        <td>5. Poema</td>
+        <td>0,06 s</td>
+        <td>52,18</td>
+        <td>53</td>
+      </tr>
+      <tr>
+        <td><b>Media</b></td>
+        <td><b>0,082 s</b></td>
+        <td><b>52,41</b></td>
+        <td><b>126,2</b></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Capturas de las cinco preguntas</h3>
+  <p><b>1. Fotosíntesis</b> (52,28 tok/s · 64 tokens · 0,05 s):</p>
+  <p><img src="img/bench-1-fotosintesis.png" alt="Pregunta 1: Fotosíntesis" width="400"></p>
+
+  <p><b>2. Cinco consejos</b> (52,93 tok/s · 212 tokens · 0,06 s):</p>
+  <p><img src="img/bench-2-consejos.png" alt="Pregunta 2: Cinco consejos" width="400"></p>
+
+  <p><b>3. Traducción</b> (51,73 tok/s · 23 tokens · 0,15 s):</p>
+  <p><img src="img/bench-3-traduccion.png" alt="Pregunta 3: Traducción" width="400"></p>
+
+  <p><b>4. Tren</b> (52,95 tok/s · 279 tokens · 0,09 s):</p>
+  <p><img src="img/bench-4-tren.png" alt="Pregunta 4: Tren" width="400"></p>
+
+  <p><b>5. Poema</b> (52,18 tok/s · 53 tokens · 0,06 s):</p>
+  <p><img src="img/bench-5-poema.png" alt="Pregunta 5: Poema" width="400"></p>
+
+  <h3>Observaciones del benchmark</h3>
+  <ul>
+    <li><b>Estabilidad de velocidad:</b> El modelo mantiene una velocidad muy constante alrededor de 52,41 tok/s tanto en respuestas cortas (23 tokens) como largas (279 tokens).</li>
+    <li><b>Calidad de las respuestas:</b> Resumió la fotosíntesis en tres frases exactas, tradujo bien la expresión al inglés (<i>"Tomorrow we have a History exam first thing in the morning."</i>), acertó la llegada del tren a las 12:15 explicando el paso de 75 minutos a 1 hora y 15 minutos, y escribió los cuatro versos sobre la lluvia.</li>
+  </ul>
+
+  <hr>
+
+  <h2>4. Muestreo (cuento sobre un paraguas roto)</h2>
+  <p>Con google/gemma-4-e2b y Think desactivado, se pidió el principio de un cuento sobre un paraguas roto cambiando la temperatura y Top K:</p>
+
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+      <tr>
+        <th>Ajuste</th>
+        <th>Métricas</th>
+        <th>Cómo empezó</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Temperatura 0.2</td>
+        <td>52,50 tok/s · 135 tok · 0,07 s</td>
+        <td>«El viejo paraguas de tela azul, que había sido el fiel compañero de Elías…»</td>
+      </tr>
+      <tr>
+        <td>Temperatura 1</td>
+        <td>52,18 tok/s · 128 tok · 0,07 s</td>
+        <td>«El paraguas, antes un escudo fiel y brillante, ahora era solo una colección de fragmentos…»</td>
+      </tr>
+      <tr>
+        <td>Temperatura 1.6</td>
+        <td>51,88 tok/s · 134 tok · 0,07 s</td>
+        <td>«El paraguas se había rendido. No fue un desgarro violento, sino una lenta y dolorosa fatiga…»</td>
+      </tr>
+      <tr>
+        <td>Temperatura 1 + Top K 1</td>
+        <td>51,74 tok/s · 149 tok · 0,07 s</td>
+        <td>«La tormenta había sido implacable, y cuando finalmente cesó, Elías se detuvo en seco…»</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>1. Temperatura 0.2</h3>
+  <p><img src="img/muestreo-temp-02.png" alt="Cuento con Temperatura 0.2" width="650"></p>
+  <blockquote>
+    «El viejo paraguas de tela azul, que había sido el fiel compañero de Elías durante todos sus viajes por la ciudad, yacía ahora hecho trizas en el umbral del callejón. No era solo un objeto roto; era el símbolo tangible de una promesa rota y de un día de tormenta inesperada. Cuando Elías lo recogió, sintió que no estaba simplemente reparando tela, sino intentando reconstruir algo mucho más frágil: la confianza en que las cosas podían volver a estar enteras después de ser golpeadas por la furia del mundo.»
+  </blockquote>
+
+  <h3>2. Temperatura 1</h3>
+  <p><img src="img/muestreo-temp-1.png" alt="Cuento con Temperatura 1" width="650"></p>
+  <blockquote>
+    «El paraguas, antes un escudo fiel y brillante, ahora era solo una colección de fragmentos húmedos y descoloridos. Estaba tirado en el suelo de la acera, con su estructura doblada como un suspiro cansado después de la violenta danza de la lluvia. Para Clara, ese objeto roto no era solo tela mojada; era el mapa físico de la tarde en que todo se había desmoronado, y ella sentía que cada astilla reflejaba la fragilidad de sus propios planes.»
+  </blockquote>
+
+  <h3>3. Temperatura 1.6</h3>
+  <p><img src="img/muestreo-temp-16.png" alt="Cuento con Temperatura 1.6" width="650"></p>
+  <blockquote>
+    «El paraguas se había rendido. No fue un desgarro violento, sino una lenta y dolorosa fatiga; las costuras cedieron bajo el peso de demasiadas tormentas y promesas incumplidas. Al caer la noche, Elías lo encontró abandonado en el borde del tejado, una maraña de tela empapada que reflejaba la luz gris como un recuerdo roto. En ese momento, comprendió que no se trataba solo de un objeto dañado, sino de cómo las cosas importantes también podían romperse sin dejar rastro visible.»
+  </blockquote>
+
+  <h3>4. Temperatura 1 y Top K 1</h3>
+  <p><img src="img/muestreo-topk-1.png" alt="Cuento con Temperatura 1 y Top K 1" width="650"></p>
+  <blockquote>
+    «La tormenta había sido implacable, y cuando finalmente cesó, Elías se detuvo en seco ante el desastre. Su paraguas, su fiel compañero contra los aguaceros de la ciudad, yacía en el suelo, una silueta retorcida y humedecida. Al acercarse, vio que no era solo un simple daño; las varillas estaban dobladas como huesos rotos, y el tejido azul estaba rasgado donde el agua había entrado con furia. Era el comienzo de una nueva búsqueda: encontrar la manera de unir esos pedazos y, quizás, reparar algo más grande que su propio objeto.»
+  </blockquote>
+
+  <h3>Explicación del muestreo</h3>
+  <ul>
+    <li><b>Temperatura 0.2:</b> Concentra la probabilidad en las palabras más previsibles, dando un texto ordenado y convencional.</li>
+    <li><b>Temperatura 1:</b> Usa la distribución natural del modelo, generando imágenes más variadas y expresivas.</li>
+    <li><b>Temperatura 1.6:</b> Aplana las probabilidades y da paso a palabras menos frecuentes y un tono más arriesgado, manteniendo aún la coherencia.</li>
+    <li><b>Temperatura 1 + Top K 1:</b> Limita la elección en cada paso únicamente al token más probable, eliminando el azar de la temperatura y produciendo una salida determinista (igual que con temperatura 0) para un mismo contexto.</li>
+  </ul>
+
+  <hr>
+
+  <h2>Análisis y conclusión</h2>
+  <p>
+    En nuestro equipo del aula (Mac mini M4 con 16,00 GB de memoria unificada y hasta 11,84 GB de VRAM asignables por Metal), el modelo Gemma 4 E2B ofrece un buen equilibrio entre rapidez, bajo consumo y fiabilidad en local. Con apenas 3,34 GB ocupados en el monitor de recursos, mantiene una velocidad media estable de 52,41 tok/s (entre 51,73 y 52,95 tok/s) y un tiempo medio hasta el primer token de 0,082 s.
+  </p>
+  <p>
+    Además de su fluidez, destaca por su precisión con el modo Think desactivado: acertó la traducción al inglés (<i>"first thing in the morning"</i>, 23 tokens a 51,73 tok/s), resolvió paso a paso el problema del tren hasta las 12:15 (279 tokens a 52,95 tok/s) y ajustó la fotosíntesis a tres frases exactas (64 tokens a 52,28 tok/s). Incluso con temperatura alta (1.6, a 51,88 tok/s) mantuvo una redacción coherente. Con estas cifras, elegiríamos Gemma 4 E2B en este equipo para redacción, resúmenes, traducción y consultas rápidas en local.
+  </p>
+
+</body>
+</html>
